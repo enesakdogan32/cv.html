@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enes Akdoğan — CV &amp; Interactive Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              900: '#0b1930',
+              800: '#102447',
+              700: '#173260',
+            },
+            accent: {
+              600: '#2563eb',
+              700: '#1d4ed8',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    .chat-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .chat-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .chat-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+
+    @keyframes pulseDot {
+      0%, 80%, 100% { transform: scale(0.7); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+    .typing-dot {
+      animation: pulseDot 1.2s infinite ease-in-out;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.15s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .msg-enter {
+      animation: fadeSlideUp 0.22s ease-out forwards;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+      .print-shadow-none { box-shadow: none !important; border: 1px solid #e2e8f0 !important; }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-100 selection:text-navy-900">
+
+  <!-- Toast notification -->
+  <div id="toast" role="status" aria-live="polite" class="no-print fixed top-20 right-4 z-50 hidden items-center gap-2 rounded-xl bg-navy-900 px-4 py-2.5 text-sm font-medium text-white shadow-lg transition-all">
+    <svg class="h-4 w-4 text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toast-text">Copied to clipboard</span>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="no-print sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
+      <a href="#top" class="flex items-center gap-2.5 text-navy-900 font-bold tracking-tight">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-navy-900 text-xs font-extrabold text-white">EA</span>
+        <span class="text-sm sm:text-base">Enes Akdoğan</span>
+      </a>
+
+      <!-- Desktop nav links -->
+      <nav aria-label="Primary" class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+        <a href="#profile" class="hover:text-accent-600 transition-colors">Profile</a>
+        <a href="#education" class="hover:text-accent-600 transition-colors">Education</a>
+        <a href="#skills" class="hover:text-accent-600 transition-colors">Skills</a>
+        <a href="#projects" class="hover:text-accent-600 transition-colors">Projects</a>
+        <a href="#languages" class="hover:text-accent-600 transition-colors">Languages</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button id="print-btn" type="button" class="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors">
+          <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" />
+          </svg>
+          Print CV
+        </button>
+        <button id="nav-chat-btn" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-accent-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-accent-700 transition-colors">
+          <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+          </svg>
+          Ask Chatbot
+        </button>
+        <button id="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" class="md:hidden inline-flex items-center justify-center rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile nav dropdown -->
+    <div id="mobile-menu" class="hidden border-t border-slate-200 bg-white px-4 py-3 md:hidden">
+      <div class="flex flex-col gap-2 text-sm font-medium text-slate-700">
+        <a href="#profile" class="mobile-nav-link rounded-lg px-3 py-2 hover:bg-slate-50">Profile</a>
+        <a href="#education" class="mobile-nav-link rounded-lg px-3 py-2 hover:bg-slate-50">Education</a>
+        <a href="#skills" class="mobile-nav-link rounded-lg px-3 py-2 hover:bg-slate-50">Skills</a>
+        <a href="#projects" class="mobile-nav-link rounded-lg px-3 py-2 hover:bg-slate-50">Projects</a>
+        <a href="#languages" class="mobile-nav-link rounded-lg px-3 py-2 hover:bg-slate-50">Languages</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <section id="top" class="bg-gradient-to-br from-navy-900 via-navy-800 to-navy-700 text-white">
+    <div class="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
+      <div class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+        <div class="flex items-start gap-4 sm:gap-5">
+          <div class="flex h-16 w-16 sm:h-20 sm:w-20 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-2xl sm:text-3xl font-extrabold tracking-tight text-white shadow-inner">
+            EA
+          </div>
+          <div>
+            <div class="mb-2 inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-0.5 text-xs font-medium text-emerald-200">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+              Full-Time Availability · Open to Junior / Entry-Level Roles
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">ENES AKDOĞAN</h1>
+            <p class="mt-1.5 text-xs sm:text-sm font-semibold uppercase tracking-widest text-blue-200">
+              Management Information Systems &nbsp;|&nbsp; AI, Data &amp; Digital Products
+            </p>
+          </div>
+        </div>
+
+        <!-- Contact Details Card -->
+        <div class="flex flex-col gap-2 rounded-xl border border-white/15 bg-white/5 p-4 text-sm backdrop-blur-sm md:min-w-[305px]">
+          <div class="flex items-center gap-2.5 text-slate-200">
+            <svg class="h-4 w-4 text-blue-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span>Istanbul, Türkiye</span>
+          </div>
+          <a href="tel:+905458003749" class="flex items-center gap-2.5 text-slate-200 hover:text-white transition-colors">
+            <svg class="h-4 w-4 text-blue-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+            </svg>
+            <span>+90 545 800 3749</span>
+          </a>
+          <div class="flex items-center justify-between gap-2">
+            <a href="mailto:enesakdogan60@gmail.com" class="flex items-center gap-2.5 text-slate-200 hover:text-white transition-colors truncate">
+              <svg class="h-4 w-4 text-blue-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+              <span class="truncate">enesakdogan60@gmail.com</span>
+            </a>
+            <button id="copy-email-btn" type="button" title="Copy email" class="no-print rounded-md bg-white/10 px-2 py-1 text-xs font-medium text-blue-100 hover:bg-white/20 transition-colors shrink-0">
+              Copy
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Target Roles Strip -->
+      <div class="mt-7 flex flex-wrap items-center gap-2 border-t border-white/10 pt-5">
+        <span class="text-xs font-semibold uppercase tracking-wider text-blue-200 mr-1">Target Roles:</span>
+        <span class="rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white">Product Management</span>
+        <span class="rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white">Data Analytics</span>
+        <span class="rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white">AI Operations</span>
+        <span class="rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white">Growth Operations</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6 sm:py-10">
+
+    <!-- Profile Section -->
+    <section id="profile" class="scroll-mt-20 print-shadow-none rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
+      <div class="mb-4 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="h-6 w-1 rounded-full bg-accent-600"></span>
+          <h2 class="text-base sm:text-lg font-bold uppercase tracking-wider text-navy-900">Profile</h2>
+        </div>
+        <button type="button" data-chat-prompt="Summarize Enes's profile and target roles" class="no-print quick-ask-trigger text-xs font-semibold text-accent-600 hover:text-accent-700 hover:underline">
+          Ask chatbot about profile &rarr;
+        </button>
+      </div>
+      <p class="rounded-xl border border-slate-100 bg-slate-50/90 p-5 text-sm sm:text-base leading-relaxed text-slate-700">
+        Boğaziçi University Management Information Systems undergraduate operating at the intersection of artificial intelligence, data analytics, and digital product development. Combines hands-on technical experience in Python (OOP, Data Structures, introductory NLP), functional HTML/CSS web development, and AI-assisted application prototyping with end-to-end creative project ownership. Maintaining a flexible academic schedule with full-time availability, actively seeking Junior or Entry-Level roles in Product Management, Data Analytics, AI Operations, or Growth Operations.
+      </p>
+    </section>
+
+    <!-- Education Section -->
+    <section id="education" class="scroll-mt-20 print-shadow-none rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
+      <div class="mb-6 flex items-center gap-3">
+        <span class="h-6 w-1 rounded-full bg-accent-600"></span>
+        <h2 class="text-base sm:text-lg font-bold uppercase tracking-wider text-navy-900">Education</h2>
+      </div>
+
+      <div class="space-y-6">
+        <!-- Boğaziçi University -->
+        <div class="rounded-xl border border-slate-200/80 bg-slate-50/50 p-5">
+          <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-navy-900">Boğaziçi University</h3>
+              <p class="text-sm font-semibold text-accent-600">Bachelor of Arts in Management Information Systems</p>
+            </div>
+            <div class="text-xs sm:text-sm font-semibold text-slate-500">
+              2023 – 2029 (Expected) &nbsp;|&nbsp; Istanbul
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <div class="mb-2 flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Relevant Coursework</span>
+              <span class="text-xs text-slate-400">9 courses listed</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <span class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700">Object-Oriented Programming in Python (MIS 132)</span>
+              <span class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700">Information Systems &amp; Technologies (MIS 125)</span>
+              <span class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700">State &amp; Calculations (MIS 233)</span>
+              <span class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700">Managerial Statistics (AD 251)</span>
+              <span class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700">Calculus &amp; Linear Algebra (MAT 201)</span>
+              <span class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700">Macroeconomics (EC 102)</span>
+              <span class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700">Principles of Marketing</span>
+              <span class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700">Managerial Communication (MIS 128)</span>
+              <span class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700">Film &amp; Architecture (FILM 48B)</span>
+            </div>
+          </div>
+
+          <div class="mt-4 flex items-center gap-2 rounded-lg bg-blue-50/80 px-3.5 py-2.5 text-xs sm:text-sm text-navy-800">
+            <svg class="h-4 w-4 text-accent-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span><strong>English Proficiency:</strong> Successfully passed the Boğaziçi University English Proficiency Test (BUEPT / BÜYES).</span>
+          </div>
+        </div>
+
+        <!-- Isparta Gönen Fen Lisesi -->
+        <div class="rounded-xl border border-slate-200/80 bg-white p-5">
+          <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+            <div>
+              <h3 class="text-base font-bold text-navy-900">Isparta Gönen Fen Lisesi (Science High School)</h3>
+              <p class="text-sm font-medium text-slate-600">High School Diploma (STEM Focus)</p>
+            </div>
+            <div class="text-xs sm:text-sm font-semibold text-slate-500">
+              Graduated &nbsp;|&nbsp; Isparta
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Technical & Professional Skills Section -->
+    <section id="skills" class="scroll-mt-20 print-shadow-none rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
+      <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex items-center gap-3">
+          <span class="h-6 w-1 rounded-full bg-accent-600"></span>
+          <h2 class="text-base sm:text-lg font-bold uppercase tracking-wider text-navy-900">Technical &amp; Professional Skills</h2>
+        </div>
+        <div id="skill-filters" class="no-print flex flex-wrap gap-1.5" role="tablist" aria-label="Filter skills by category">
+          <button type="button" data-skill-filter="all" class="skill-filter-btn rounded-full bg-navy-900 px-3 py-1 text-xs font-semibold text-white transition-colors">All</button>
+          <button type="button" data-skill-filter="programming" class="skill-filter-btn rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-200 transition-colors">Programming &amp; Data</button>
+          <button type="button" data-skill-filter="ai" class="skill-filter-btn rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-200 transition-colors">AI &amp; NLP</button>
+          <button type="button" data-skill-filter="web" class="skill-filter-btn rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-200 transition-colors">Web Dev</button>
+          <button type="button" data-skill-filter="product" class="skill-filter-btn rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-200 transition-colors">Product &amp; Business</button>
+          <button type="button" data-skill-filter="media" class="skill-filter-btn rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-200 transition-colors">Media</button>
+        </div>
+      </div>
+
+      <div id="skills-grid" class="grid gap-4 sm:grid-cols-2">
+        <!-- Rendered by JS from CV_DATA -->
+      </div>
+    </section>
+
+    <!-- Selected Projects Section -->
+    <section id="projects" class="scroll-mt-20 print-shadow-none rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
+      <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex items-center gap-3">
+          <span class="h-6 w-1 rounded-full bg-accent-600"></span>
+          <h2 class="text-base sm:text-lg font-bold uppercase tracking-wider text-navy-900">Selected Projects</h2>
+        </div>
+        <div id="project-filters" class="no-print flex flex-wrap gap-1.5" role="tablist" aria-label="Filter projects">
+          <button type="button" data-project-filter="all" class="project-filter-btn rounded-full bg-navy-900 px-3 py-1 text-xs font-semibold text-white transition-colors">All (4)</button>
+          <button type="button" data-project-filter="tech" class="project-filter-btn rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-200 transition-colors">Python &amp; AI</button>
+          <button type="button" data-project-filter="web" class="project-filter-btn rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-200 transition-colors">Web</button>
+          <button type="button" data-project-filter="media" class="project-filter-btn rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-200 transition-colors">Film &amp; Media</button>
+        </div>
+      </div>
+
+      <div id="projects-list" class="space-y-4">
+        <!-- Rendered by JS from CV_DATA -->
+      </div>
+    </section>
+
+    <!-- Languages Section -->
+    <section id="languages" class="scroll-mt-20 print-shadow-none rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
+      <div class="mb-5 flex items-center gap-3">
+        <span class="h-6 w-1 rounded-full bg-accent-600"></span>
+        <h2 class="text-base sm:text-lg font-bold uppercase tracking-wider text-navy-900">Languages</h2>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-navy-900">Turkish</h3>
+            <p class="text-xs sm:text-sm text-slate-600">Native Proficiency</p>
+          </div>
+          <span class="rounded-full bg-navy-900 px-3 py-1 text-xs font-semibold text-white">Native</span>
+        </div>
+        <div class="flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-navy-900">English</h3>
+            <p class="text-xs sm:text-sm text-slate-600">Full Professional Proficiency — BUEPT Passed</p>
+          </div>
+          <span class="rounded-full bg-accent-600 px-3 py-1 text-xs font-semibold text-white">B2–C1</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Assistant Banner -->
+    <section class="no-print rounded-2xl bg-gradient-to-r from-navy-900 to-navy-700 p-6 sm:p-7 text-white shadow-md">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 class="text-lg font-bold">Have questions about Enes's background?</h2>
+          <p class="mt-1 text-sm text-blue-100">
+            Chat with the interactive CV assistant in English or Turkish to explore projects, coursework, Python/NLP skills, and availability.
+          </p>
+        </div>
+        <button id="banner-chat-btn" type="button" class="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-navy-900 shadow hover:bg-blue-50 transition-colors shrink-0">
+          <svg class="h-4 w-4 text-accent-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+          </svg>
+          Open CV Chatbot
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="no-print border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500">
+    <div class="mx-auto max-w-5xl px-4">
+      Enes Akdoğan · Management Information Systems, Boğaziçi University · Interactive CV Webpage
+    </div>
+  </footer>
+
+  <!-- Floating Chatbot Launcher -->
+  <button id="chat-launcher" type="button" aria-label="Open CV Chatbot" class="no-print fixed bottom-5 right-5 z-50 flex items-center gap-2.5 rounded-full bg-navy-900 px-4 py-3 text-sm font-semibold text-white shadow-xl ring-4 ring-blue-500/20 hover:bg-navy-800 transition-all">
+    <span class="relative flex h-2.5 w-2.5">
+      <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+      <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+    </span>
+    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+    </svg>
+    <span class="hidden sm:inline">CV Assistant</span>
+  </button>
+
+  <!-- Chatbot Panel -->
+  <aside id="chat-panel" aria-label="CV Assistant Chatbot" class="no-print fixed bottom-5 right-5 z-50 hidden w-[calc(100vw-2rem)] max-w-[400px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+    <!-- Chat Header -->
+    <div class="flex items-center justify-between bg-navy-900 px-4 py-3.5 text-white">
+      <div class="flex items-center gap-2.5">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-600 text-xs font-extrabold text-white">EA</div>
+        <div>
+          <h3 class="text-sm font-bold leading-tight">Enes's CV Assistant</h3>
+          <p class="flex items-center gap-1.5 text-[11px] text-blue-200">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+            Online · Replies in EN &amp; TR
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1">
+        <button id="chat-reset-btn" type="button" title="Clear conversation" class="rounded-lg p-1.5 text-blue-200 hover:bg-white/10 hover:text-white transition-colors">
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+        <button id="chat-close-btn" type="button" title="Close chat" class="rounded-lg p-1.5 text-blue-200 hover:bg-white/10 hover:text-white transition-colors">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Messages Container -->
+    <div id="chat-messages" class="chat-scroll flex h-[340px] sm:h-[380px] flex-col gap-3 overflow-y-auto bg-slate-50 p-4 text-sm">
+      <!-- Messages populated by JS -->
+    </div>
+
+    <!-- Suggested Prompts -->
+    <div id="chat-suggestions" class="flex gap-1.5 overflow-x-auto border-t border-slate-100 bg-white px-3 py-2">
+      <button type="button" data-suggestion="What are Enes's Python & AI skills?" class="suggestion-chip shrink-0 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-accent-600 hover:bg-blue-50 hover:text-accent-700 transition-colors">Python &amp; AI skills</button>
+      <button type="button" data-suggestion="Tell me about the METRO short film" class="suggestion-chip shrink-0 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-accent-600 hover:bg-blue-50 hover:text-accent-700 transition-colors">METRO project</button>
+      <button type="button" data-suggestion="What roles is Enes looking for?" class="suggestion-chip shrink-0 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-accent-600 hover:bg-blue-50 hover:text-accent-700 transition-colors">Target roles</button>
+      <button type="button" data-suggestion="Education & coursework" class="suggestion-chip shrink-0 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-accent-600 hover:bg-blue-50 hover:text-accent-700 transition-colors">Education</button>
+      <button type="button" data-suggestion="How can I contact Enes?" class="suggestion-chip shrink-0 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-accent-600 hover:bg-blue-50 hover:text-accent-700 transition-colors">Contact</button>
+      <button type="button" data-suggestion="Projelerinden bahseder misin?" class="suggestion-chip shrink-0 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-accent-600 hover:bg-blue-50 hover:text-accent-700 transition-colors">Türkçe: Projeler</button>
+    </div>
+
+    <!-- Chat Input -->
+    <form id="chat-form" class="flex items-center gap-2 border-t border-slate-200 bg-white p-3">
+      <input
+        id="chat-input"
+        type="text"
+        autocomplete="off"
+        placeholder="Ask about skills, projects, education..."
+        class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-accent-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100"
+      />
+      <button type="submit" aria-label="Send message" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-600 text-white hover:bg-accent-700 transition-colors">
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7" />
+        </svg>
+      </button>
+    </form>
+  </aside>
+
+  <script>
+    const CV_DATA = {
+      name: "Enes Akdoğan",
+      headline: "Management Information Systems | AI, Data & Digital Products",
+      location: "Istanbul, Türkiye",
+      phone: "+90 545 800 3749",
+      email: "enesakdogan60@gmail.com",
+      availability: "Flexible academic schedule with full-time availability",
+      targetRoles: [
+        "Product Management",
+        "Data Analytics",
+        "AI Operations",
+        "Growth Operations"
+      ],
+      skills: [
+        {
+          id: "programming",
+          category: "Programming & Data",
+          items: [
+            "Python (OOP, Dataclasses, Namedtuples, Custom Exceptions)",
+            "Data Structures",
+            "NumPy",
+            "Statistical & Quantitative Analysis",
+            "Analytical Problem Solving"
+          ]
+        },
+        {
+          id: "ai",
+          category: "AI & NLP Workflows",
+          items: [
+            "Generative AI Tools (Advanced Prompting & Workflows)",
+            "AI-Assisted Prototyping",
+            "Natural Language Processing (spaCy, TextBlob)"
+          ]
+        },
+        {
+          id: "web",
+          category: "Web Development",
+          items: [
+            "HTML5",
+            "CSS3",
+            "Interactive Web & Canvas Prototyping",
+            "Page Architecture & Responsive Styling"
+          ]
+        },
+        {
+          id: "product",
+          category: "Product & Business",
+          items: [
+            "Product Prototyping",
+            "Market & Competitor Analysis",
+            "Workflow Optimization",
+            "Managerial Communication"
+          ]
+        },
+        {
+          id: "media",
+          category: "Media Production",
+          items: [
+            "Short Film Production",
+            "Directing & Scripting",
+            "Video Editing (CapCut)",
+            "Keyframe Animation",
+            "Typography (Futura Extra Bold, Cinzel)"
+          ]
+        }
+      ],
+      projects: [
+        {
+          id: "metro",
+          category: "media",
+          title: '"METRO" — Independent Short Film Production',
+          badge: "Directing & Post-Production",
+          meta: "May 2026 | Boğaziçi University",
+          bullets: [
+            "Directed, scripted, filmed, and edited an independent short film on location at İstiklal Avenue for the Film & Architecture course, taking full ownership from concept to final cut.",
+            "Executed the post-production pipeline in CapCut using keyframe animation, L-cut audio transitions, architectural framing, and custom typography (Futura Extra Bold, Cinzel)."
+          ]
+        },
+        {
+          id: "python-nlp",
+          category: "tech",
+          title: "Python OOP & Natural Language Processing Applications",
+          badge: "Python / NLP / NumPy",
+          meta: "2026 | Academic Projects",
+          bullets: [
+            "Designed modular Python applications utilizing Object-Oriented Programming (OOP), dataclasses, namedtuples, and custom exception hierarchies.",
+            "Implemented automated text-processing and sentiment/entity workflows with spaCy and TextBlob, alongside numerical array operations using NumPy."
+          ]
+        },
+        {
+          id: "ai-prototyping",
+          category: "tech",
+          title: "AI-Assisted Application & Digital Product Prototyping",
+          badge: "Generative AI / Rapid Prototyping",
+          meta: "2026 | Product Development",
+          bullets: [
+            "Built functional application prototypes leveraging generative AI tools and structured prompting workflows to rapidly translate product concepts into working digital outputs."
+          ]
+        },
+        {
+          id: "web-dev",
+          category: "web",
+          title: "HTML & CSS Web Development Project",
+          badge: "Frontend Architecture",
+          meta: "2026 | Web Development",
+          bullets: [
+            "Developed a structured multi-section website using HTML5 and CSS3, implementing clean semantic layout, organized information hierarchy, and custom visual styling."
+          ]
+        }
+      ]
+    };
+
+    // --- Utilities ---
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      const toastText = document.getElementById("toast-text");
+      toastText.textContent = message;
+      toast.classList.remove("hidden");
+      toast.classList.add("flex");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+        toast.classList.remove("flex");
+      }, 2400);
+    }
+
+    function copyText(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(label + " copied");
+        }).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(label + " copied");
+      } catch (err) {
+        showToast("Copy failed");
+      }
+      document.body.removeChild(ta);
+    }
+
+    // --- Render Skills ---
+    let activeSkillFilter = "all";
+    function renderSkills() {
+      const grid = document.getElementById("skills-grid");
+      const filtered = activeSkillFilter === "all"
+        ? CV_DATA.skills
+        : CV_DATA.skills.filter(s => s.id === activeSkillFilter);
+
+      grid.innerHTML = filtered.map(group => `
+        <div class="rounded-xl border border-slate-200/80 bg-slate-50/60 p-4">
+          <h3 class="mb-3 text-sm font-bold text-navy-900">${group.category}</h3>
+          <div class="flex flex-wrap gap-1.5">
+            ${group.items.map(item => `
+              <button type="button" data-skill-ask="${item.replace(/"/g, '&quot;')}" class="skill-pill rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-left text-xs font-medium text-slate-700 hover:border-accent-600 hover:text-accent-700 transition-colors">
+                ${item}
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+
+      grid.querySelectorAll(".skill-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const skillName = btn.getAttribute("data-skill-ask");
+          openChatAndAsk("Tell me about Enes's experience with " + skillName);
+        });
+      });
+    }
+
+    // --- Render Projects ---
+    let activeProjectFilter = "all";
+    function renderProjects() {
+      const list = document.getElementById("projects-list");
+      const filtered = activeProjectFilter === "all"
+        ? CV_DATA.projects
+        : CV_DATA.projects.filter(p => p.category === activeProjectFilter);
+
+      list.innerHTML = filtered.map(proj => `
+        <article class="rounded-xl border border-slate-200/80 bg-slate-50/50 p-5 hover:border-blue-200 transition-colors">
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-sm sm:text-base font-bold text-navy-900">${proj.title}</h3>
+              <span class="rounded-md bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-accent-700 ring-1 ring-inset ring-blue-200/70">${proj.badge}</span>
+            </div>
+            <span class="text-xs font-semibold text-slate-500 shrink-0">${proj.meta}</span>
+          </div>
+          <ul class="mt-3 space-y-1.5 text-xs sm:text-sm leading-relaxed text-slate-700 list-disc pl-5">
+            ${proj.bullets.map(b => `<li>${b}</li>`).join("")}
+          </ul>
+          <div class="no-print mt-3 flex justify-end">
+            <button type="button" data-proj-ask="Tell me more about ${proj.title.replace(/"/g, '')}" class="proj-ask-btn text-xs font-semibold text-accent-600 hover:text-accent-700 hover:underline">
+              Ask assistant about this project &rarr;
+            </button>
+          </div>
+        </article>
+      `).join("");
+
+      list.querySelectorAll(".proj-ask-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          openChatAndAsk(btn.getAttribute("data-proj-ask"));
+        });
+      });
+    }
+
+    // --- Chatbot Engine (English & Turkish) ---
+    function normalizeText(text) {
+      return text
+        .replace(/İ/g, "i")
+        .replace(/I/g, "i")
+        .toLowerCase()
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/ğ/g, "g")
+        .replace(/ü/g, "u")
+        .replace(/ş/g, "s")
+        .replace(/ı/g, "i")
+        .replace(/ö/g, "o")
+        .replace(/ç/g, "c")
+        .replace(/[^a-z0-9\s+@.-]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function isTurkish(text) {
+      if (/[çğıöşüÇĞİÖŞÜ]/.test(text)) return true;
+      const q = normalizeText(text);
+      const trPattern = /\b(merhaba|selam|slm|naber|nasilsin|gunaydin|iyi gunler|kimdir|egitim|okul|universite|bolum|proje|yetenek|beceri|iletisim|telefon|eposta|ingilizce|turkce|staj|calisma|ders|hakkinda|ozet|bahset|nedir|nerede|ne zaman|kisa film|yapay zeka|prototip|yonetmen|uygunluk|tam zamanli|kariyer|urun|yazilim|programlama|veri|misin|musun|neler|hangi|kac)\w*/;
+      return trPattern.test(q);
+    }
+
+    function generateBotReply(rawInput) {
+      const tr = isTurkish(rawInput);
+      const q = normalizeText(rawInput);
+
+      // 1. Greetings
+      if (/^(hi|hello|hey|merhaba|selam|slm|good morning|good afternoon|good evening|gunaydin|iyi gunler)\b/.test(q) && q.split(" ").length <= 4) {
+        return tr
+          ? "Merhaba! Ben Enes Akdoğan'ın CV asistanıyım. Enes'in eğitimi, Python/NLP ve AI yetenekleri, projeleri (ör. METRO kısa filmi), hedeflediği roller veya iletişim bilgileri hakkında her şeyi sorabilirsin."
+          : "Hello! I'm Enes Akdoğan's CV assistant. Feel free to ask me about his Boğaziçi University MIS education, Python/NLP & AI skills, selected projects (like the METRO short film), target roles, or contact details.";
+      }
+
+      // 2. Contact / Location
+      if (/\b(contact|email|e-mail|phone|number|call|reach|location|city|istanbul)\b|\b(iletisim|telefon|numara|eposta|nerede|ulasmak|ulas)\w*/.test(q)) {
+        return tr
+          ? "Enes'e şu kanallardan ulaşabilirsin:\n• Konum: Istanbul, Türkiye\n• E-posta: enesakdogan60@gmail.com\n• Telefon: +90 545 800 3749\n\nAyrıca esnek ders programı sayesinde tam zamanlı (full-time) çalışmaya uygun."
+          : "You can reach Enes Akdoğan via:\n• Location: Istanbul, Türkiye\n• Email: enesakdogan60@gmail.com\n• Phone: +90 545 800 3749\n\nHe also maintains a flexible academic schedule with full-time availability.";
+      }
+
+      // 3. Specific Project: METRO & Media Production
+      if (/\b(metro|film|movie|istiklal|capcut|l-cut|keyframe|typography|futura|cinzel|directing|scripting|cinema|video editing|media production)\b|\b(kisa film|yonetmen|kurgu|tipografi|medya)\w*/.test(q)) {
+        return tr
+          ? '"METRO" (Mayıs 2026 | Boğaziçi Üniversitesi), Enes\'in Film & Architecture (FILM 48B) dersi için İstiklal Caddesi\'nde çektiği bağımsız kısa film projesidir. Senaryo, yönetmenlik, çekim ve kurgu aşamalarının tamamını üstlenmiştir. Post-prodüksiyon sürecini CapCut\'ta keyframe animasyon, L-cut ses geçişleri, mimari kadrajlama ve özel tipografi (Futura Extra Bold, Cinzel) ile tamamlamıştır.'
+          : '"METRO" (May 2026 | Boğaziçi University) is an independent short film Enes directed, scripted, filmed, and edited on location at İstiklal Avenue for the Film & Architecture (FILM 48B) course—owning it end-to-end from concept to final cut. He executed post-production in CapCut using keyframe animation, L-cut audio transitions, architectural framing, and custom typography (Futura Extra Bold, Cinzel).';
+      }
+
+      // 4. Python / NLP / NumPy / Programming & Quantitative Analysis
+      if (/\b(python|oop|dataclass|dataclasses|namedtuple|namedtuples|exception|exceptions|spacy|textblob|nlp|natural language|numpy|data structure|data structures|programming|code|coding|statistical|quantitative|analytical|problem solving)\b|\b(yazilim|programlama|istatistik|veri)\w*/.test(q)) {
+        return tr
+          ? "Enes'in programlama ve veri yetenekleri:\n• Python: OOP, Dataclasses, Namedtuples, Custom Exceptions, Data Structures ve NumPy.\n• NLP & AI: spaCy ve TextBlob ile otomatik metin işleme, duygu/varlık (sentiment/entity) iş akışları.\n• Analitik: İstatistiksel ve nicel analiz (Managerial Statistics AD 251, Calculus & Linear Algebra MAT 201).\n\n2026 akademik projelerinde modüler Python OOP uygulamaları ve NLP/NumPy iş akışları geliştirmiştir."
+          : "Enes's programming & data strengths include:\n• Python: OOP, dataclasses, namedtuples, custom exception hierarchies, Data Structures, and NumPy.\n• NLP: Automated text-processing and sentiment/entity workflows using spaCy and TextBlob.\n• Quantitative Analysis: Backed by Managerial Statistics (AD 251) and Calculus & Linear Algebra (MAT 201).\n\nHe applied these in his 2026 Python OOP & Natural Language Processing academic projects.";
+      }
+
+      // 5. Web Development (HTML / CSS / Canvas)
+      if (/\b(web|html|html5|css|css3|frontend|responsive|canvas|website|page architecture)\b|\b(sayfa|arayuz)\w*/.test(q)) {
+        return tr
+          ? "Web geliştirme tarafında HTML5, CSS3, interaktif web & canvas prototipleme, sayfa mimarisi ve responsive tasarım yeteneklerine sahiptir. 2026'daki 'HTML & CSS Web Development Project' kapsamında temiz semantik yapı ve görsel hiyerarşiye sahip çok bölümlü bir web sitesi geliştirmiştir."
+          : "In web development, Enes works with HTML5, CSS3, Interactive Web & Canvas Prototyping, Page Architecture, and Responsive Styling. In his 2026 HTML & CSS Web Development Project, he built a structured multi-section website with clean semantic layout and custom visual styling.";
+      }
+
+      // 6. AI / Generative AI / Prototyping
+      if (/\b(ai|artificial intelligence|generative|prompt|prompting|prototyping|prototype)\b|\b(yapay zeka|prototip)\w*/.test(q)) {
+        return tr
+          ? "Enes, Üretken Yapay Zeka (Generative AI) araçları, ileri düzey prompting iş akışları ve AI destekli hızlı prototipleme konularında deneyimlidir. 2026'daki 'AI-Assisted Application & Digital Product Prototyping' projesinde ürün fikirlerini yapılandırılmış prompting akışlarıyla hızla çalışan dijital prototiplere dönüştürmüştür. Ayrıca AI Operations ve Product Management rollerini hedeflemektedir."
+          : "Enes works extensively with Generative AI tools, advanced prompting workflows, and AI-assisted rapid prototyping. In his 2026 'AI-Assisted Application & Digital Product Prototyping' project, he translated product concepts into working digital prototypes using structured prompting workflows. He is actively seeking roles in AI Operations and Product Management.";
+      }
+
+      // 7. Target Roles / Availability / Hiring / Product & Business
+      if (/\b(role|roles|job|intern|internship|hire|hiring|available|availability|full-time|full time|product|analytics|growth|operations|business|market|competitor|workflow|optimization|communication|career)\b|\b(staj|rol|uygunluk|tam zamanli|kariyer|urun|pazar|iletisim)\w*/.test(q)) {
+        return tr
+          ? "Enes, esnek ders programı sayesinde tam zamanlı (full-time) çalışmaya uygundur. Aktif olarak Junior veya Entry-Level seviyesinde şu rolleri hedeflemektedir:\n• Product Management\n• Data Analytics\n• AI Operations\n• Growth Operations\n\nÜrün prototipleme, pazar & rakip analizi, iş akışı optimizasyonu ve yönetsel iletişim alanlarında güçlü bir altyapıya sahiptir."
+          : "Enes maintains a flexible academic schedule with full-time availability and is actively seeking Junior or Entry-Level roles in:\n• Product Management\n• Data Analytics\n• AI Operations\n• Growth Operations\n\nHe brings skills in Product Prototyping, Market & Competitor Analysis, Workflow Optimization, and Managerial Communication.";
+      }
+
+      // 8. Education / University / Courses / High School
+      if (/\b(education|university|bogazici|mis|course|courses|coursework|gpa|degree|school|high school|isparta|fen lisesi|mis 132|mis 125|mis 233|ad 251|mat 201|ec 102|mis 128|film 48b)\b|\b(egitim|universite|okul|bolum|ders|lise)\w*/.test(q)) {
+        return tr
+          ? "Enes'in eğitim geçmişi:\n• Boğaziçi Üniversitesi — Management Information Systems (Lisans, 2023 – 2029 Beklenen, İstanbul). BUEPT / BÜYES İngilizce Yeterlik Sınavı'nı başarıyla geçmiştir.\n• Öne çıkan dersler: Python OOP (MIS 132), Bilgi Sistemleri (MIS 125), State & Calculations (MIS 233), Yönetsel İstatistik (AD 251), Kalkülüs & Lineer Cebir (MAT 201), Makroekonomi (EC 102), Pazarlama İlkeleri, Yönetsel İletişim (MIS 128), Film & Mimarlık (FILM 48B).\n• Isparta Gönen Fen Lisesi — STEM odaklı lise diploması (Mezun)."
+          : "Enes's education:\n• Boğaziçi University — B.A. in Management Information Systems (2023 – 2029 Expected, Istanbul). Passed BUEPT / BÜYES English Proficiency Test.\n• Relevant Coursework: Python OOP (MIS 132), Information Systems & Technologies (MIS 125), State & Calculations (MIS 233), Managerial Statistics (AD 251), Calculus & Linear Algebra (MAT 201), Macroeconomics (EC 102), Principles of Marketing, Managerial Communication (MIS 128), and Film & Architecture (FILM 48B).\n• Isparta Gönen Fen Lisesi (Science High School) — STEM-focused High School Diploma (Graduated).";
+      }
+
+      // 9. Languages / English / BUEPT
+      if (/\b(language|languages|english|turkish|buept|buyes|b2|c1|native)\b|\b(dil|diller|ingilizce|turkce)\w*/.test(q)) {
+        return tr
+          ? "Enes'in bildiği diller:\n• Türkçe: Ana dil (Native Proficiency)\n• İngilizce: B2–C1 (Tam Profesyonel Yeterlilik — Boğaziçi Üniversitesi BUEPT / BÜYES sınavını başarıyla geçti)."
+          : "Enes's language proficiencies:\n• Turkish: Native Proficiency\n• English: B2–C1 (Full Professional Proficiency — Passed Boğaziçi University BUEPT / BÜYES).";
+      }
+
+      // 10. All Projects overview
+      if (/\b(project|projects|portfolio|work|built)\b|\b(proje|calisma)\w*/.test(q)) {
+        return tr
+          ? 'Enes\'in CV\'sindeki 4 öne çıkan proje:\n1. "METRO" Bağımsız Kısa Film (Mayıs 2026) — İstiklal Caddesi çekimi, CapCut post-prodüksiyon.\n2. Python OOP & NLP Uygulamaları (2026) — OOP, dataclasses, spaCy, TextBlob ve NumPy.\n3. AI-Assisted Application & Digital Product Prototyping (2026) — Üretken yapay zeka ile hızlı ürün prototipleme.\n4. HTML & CSS Web Development Project (2026) — Semantik ve responsive çok bölümlü web sitesi.\n\nHangisinin detaylarını öğrenmek istersin?'
+          : 'Enes has 4 featured projects:\n1. "METRO" Independent Short Film (May 2026) — Filmed on İstiklal Avenue, edited in CapCut.\n2. Python OOP & NLP Applications (2026) — Modular Python OOP, spaCy, TextBlob & NumPy.\n3. AI-Assisted Application & Digital Product Prototyping (2026) — Rapid prototyping with Generative AI.\n4. HTML & CSS Web Development Project (2026) — Multi-section semantic frontend architecture.\n\nAsk me about any of them for details!';
+      }
+
+      // 11. All Skills overview
+      if (/\b(skill|skills|tech|stack|tools)\b|\b(yetenek|beceri|arac)\w*/.test(q)) {
+        return tr
+          ? "Enes'in 5 ana yetkinlik alanı:\n• Programlama & Veri: Python (OOP, Dataclasses, Namedtuples, Custom Exceptions), Data Structures, NumPy, İstatistiksel Analiz\n• AI & NLP: Generative AI Prompting, AI-Assisted Prototyping, spaCy, TextBlob\n• Web: HTML5, CSS3, Responsive Styling, Interactive Web & Canvas\n• Ürün & İş: Product Prototyping, Market & Competitor Analysis, Workflow Optimization\n• Medya: Kısa Film, Yönetmenlik, CapCut, Keyframe Animasyon, Tipografi"
+          : "Enes's skills span 5 core areas:\n• Programming & Data: Python (OOP, Dataclasses, Namedtuples, Custom Exceptions), Data Structures, NumPy, Statistical Analysis\n• AI & NLP: Generative AI Workflows, AI-Assisted Prototyping, spaCy, TextBlob\n• Web Dev: HTML5, CSS3, Interactive Web & Canvas Prototyping, Responsive Styling\n• Product & Business: Product Prototyping, Market & Competitor Analysis, Workflow Optimization\n• Media Production: Short Film Directing & Scripting, CapCut, Keyframe Animation, Typography";
+      }
+
+      // 12. Profile / Summary / Who is Enes
+      if (/\b(who|about|profile|summary|introduce|bio|enes)\b|\b(kim|hakkinda|ozet|tanit)\w*/.test(q)) {
+        return tr
+          ? "Enes Akdoğan, Boğaziçi Üniversitesi Yönetim Bilişim Sistemleri (MIS) öğrencisidir. Yapay zeka, veri analitiği ve dijital ürün geliştirme kesişiminde çalışır; Python/NLP ve HTML/CSS teknik deneyimini uçtan uca yaratıcı proje yönetimiyle birleştirir. Tam zamanlı çalışmaya uygun olup Product Management, Data Analytics, AI Operations ve Growth Operations rollerini hedeflemektedir."
+          : "Enes Akdoğan is a Boğaziçi University Management Information Systems undergraduate working at the intersection of AI, data analytics, and digital product development. He combines hands-on Python (OOP, Data Structures, NLP), HTML/CSS web development, and AI-assisted prototyping with end-to-end creative ownership—and is available full-time for Junior/Entry-Level roles in Product Management, Data Analytics, AI Operations, or Growth Operations.";
+      }
+
+      // Fallback
+      return tr
+        ? "Bu soru CV'deki bilgiler dışında kalıyor gibi görünüyor, ama Enes'in **eğitimi**, **Python/AI yetenekleri**, **projeleri (METRO, NLP, Web, AI Prototyping)**, **hedef rolleri** veya **iletişim bilgileri** hakkında sorarsan hemen yanıtlayabilirim!"
+        : "I only have information from Enes Akdoğan's CV, so I might not have that exact detail—try asking me about his **education**, **Python & AI skills**, **projects (METRO, NLP, Web, AI Prototyping)**, **target roles & availability**, or **contact info**!";
+    }
+
+    // --- Chat UI State & Rendering ---
+    const chatPanel = document.getElementById("chat-panel");
+    const chatLauncher = document.getElementById("chat-launcher");
+    const chatMessages = document.getElementById("chat-messages");
+    const chatForm = document.getElementById("chat-form");
+    const chatInput = document.getElementById("chat-input");
+
+    function formatMessageHtml(text) {
+      const escaped = text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+      return escaped
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\n/g, "<br>");
+    }
+
+    function appendMessage(role, text) {
+      const wrapper = document.createElement("div");
+      wrapper.className = "msg-enter flex " + (role === "user" ? "justify-end" : "justify-start");
+
+      const bubble = document.createElement("div");
+      if (role === "user") {
+        bubble.className = "max-w-[85%] rounded-2xl rounded-br-md bg-accent-600 px-3.5 py-2.5 text-white shadow-sm leading-relaxed";
+      } else {
+        bubble.className = "max-w-[88%] rounded-2xl rounded-bl-md border border-slate-200 bg-white px-3.5 py-2.5 text-slate-700 shadow-sm leading-relaxed";
+      }
+      bubble.innerHTML = formatMessageHtml(text);
+      wrapper.appendChild(bubble);
+      chatMessages.appendChild(wrapper);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function showTypingIndicator() {
+      const wrapper = document.createElement("div");
+      wrapper.id = "typing-indicator";
+      wrapper.className = "msg-enter flex justify-start";
+      wrapper.innerHTML = `
+        <div class="flex items-center gap-1.5 rounded-2xl rounded-bl-md border border-slate-200 bg-white px-4 py-3 shadow-sm">
+          <span class="typing-dot h-2 w-2 rounded-full bg-slate-400"></span>
+          <span class="typing-dot h-2 w-2 rounded-full bg-slate-400"></span>
+          <span class="typing-dot h-2 w-2 rounded-full bg-slate-400"></span>
+        </div>
+      `;
+      chatMessages.appendChild(wrapper);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function removeTypingIndicator() {
+      const el = document.getElementById("typing-indicator");
+      if (el) el.remove();
+    }
+
+    function initChatWelcome() {
+      chatMessages.innerHTML = "";
+      appendMessage(
+        "bot",
+        "Hi! I'm **Enes Akdoğan's CV Assistant**. Ask me anything about his Boğaziçi MIS education, Python/NLP & AI skills, projects, or availability — in **English** or **Turkish**."
+      );
+    }
+
+    function openChat() {
+      chatPanel.classList.remove("hidden");
+      chatPanel.classList.add("flex");
+      chatLauncher.classList.add("hidden");
+      chatInput.focus();
+    }
+
+    function closeChat() {
+      chatPanel.classList.add("hidden");
+      chatPanel.classList.remove("flex");
+      chatLauncher.classList.remove("hidden");
+    }
+
+    let replyTimeoutId = null;
+    function sendUserMessage(text) {
+      const trimmed = text.trim();
+      if (!trimmed) return;
+      appendMessage("user", trimmed);
+      chatInput.value = "";
+      removeTypingIndicator();
+      clearTimeout(replyTimeoutId);
+      showTypingIndicator();
+      replyTimeoutId = setTimeout(() => {
+        removeTypingIndicator();
+        appendMessage("bot", generateBotReply(trimmed));
+      }, 360);
+    }
+
+    function openChatAndAsk(question) {
+      openChat();
+      sendUserMessage(question);
+    }
+
+    // --- Event Listeners ---
+    document.getElementById("copy-email-btn").addEventListener("click", () => {
+      copyText(CV_DATA.email, "Email");
+    });
+
+    document.getElementById("print-btn").addEventListener("click", () => {
+      window.print();
+    });
+
+    document.getElementById("nav-chat-btn").addEventListener("click", openChat);
+    document.getElementById("banner-chat-btn").addEventListener("click", openChat);
+    chatLauncher.addEventListener("click", openChat);
+    document.getElementById("chat-close-btn").addEventListener("click", closeChat);
+    document.getElementById("chat-reset-btn").addEventListener("click", () => {
+      clearTimeout(replyTimeoutId);
+      initChatWelcome();
+    });
+
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      sendUserMessage(chatInput.value);
+    });
+
+    document.querySelectorAll(".suggestion-chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        sendUserMessage(btn.getAttribute("data-suggestion"));
+      });
+    });
+
+    document.querySelectorAll(".quick-ask-trigger").forEach(btn => {
+      btn.addEventListener("click", () => {
+        openChatAndAsk(btn.getAttribute("data-chat-prompt"));
+      });
+    });
+
+    // Mobile menu toggle
+    const mobileMenuBtn = document.getElementById("mobile-menu-btn");
+    const mobileMenu = document.getElementById("mobile-menu");
+    mobileMenuBtn.addEventListener("click", () => {
+      const isOpen = !mobileMenu.classList.contains("hidden");
+      mobileMenu.classList.toggle("hidden");
+      mobileMenuBtn.setAttribute("aria-expanded", String(!isOpen));
+    });
+    document.querySelectorAll(".mobile-nav-link").forEach(link => {
+      link.addEventListener("click", () => {
+        mobileMenu.classList.add("hidden");
+        mobileMenuBtn.setAttribute("aria-expanded", "false");
+      });
+    });
+
+    // Skill filter buttons
+    document.querySelectorAll(".skill-filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeSkillFilter = btn.getAttribute("data-skill-filter");
+        document.querySelectorAll(".skill-filter-btn").forEach(b => {
+          b.className = "skill-filter-btn rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-200 transition-colors";
+        });
+        btn.className = "skill-filter-btn rounded-full bg-navy-900 px-3 py-1 text-xs font-semibold text-white transition-colors";
+        renderSkills();
+      });
+    });
+
+    // Project filter buttons
+    document.querySelectorAll(".project-filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeProjectFilter = btn.getAttribute("data-project-filter");
+        document.querySelectorAll(".project-filter-btn").forEach(b => {
+          b.className = "project-filter-btn rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-200 transition-colors";
+        });
+        btn.className = "project-filter-btn rounded-full bg-navy-900 px-3 py-1 text-xs font-semibold text-white transition-colors";
+        renderProjects();
+      });
+    });
+
+    // Close chat on Escape key
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !chatPanel.classList.contains("hidden")) {
+        closeChat();
+      }
+    });
+
+    // Initialize
+    renderSkills();
+    renderProjects();
+    initChatWelcome();
+  </script>
+</body>
+</html>
